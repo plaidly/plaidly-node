@@ -16,6 +16,9 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
+    "mcp:build": "npm --prefix ./mcp-server run build",
+    "mcp:server": "npm --prefix ./mcp-server run start",
+    "mcp:test": "npm --prefix ./mcp-server run test",
     "pretest": "tsc",
     "test": "node scripts/run-tests.mjs",
     "prepublishOnly": "npm run build"

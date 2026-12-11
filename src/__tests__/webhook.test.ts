@@ -3,8 +3,10 @@ import { test } from 'node:test';
 import { createHmac } from 'node:crypto';
 import {
   verifyWebhookSignature,
+  verifyWebhookSignatureWithSecrets,
   parseWebhookEvent,
   constructWebhookEvent,
+  constructWebhookEventWithSecrets,
 } from '../webhook';
 
 const SECRET = 'whsec_test_secret';
@@ -131,4 +133,29 @@ test('constructWebhookEvent throws on invalid signature', () => {
     () => constructWebhookEvent(BODY, GOLDEN_HEADER, 'wrong', { now: TIMESTAMP }),
     /Invalid Plaidly webhook signature/,
   );
+});
+
+test('verifyWebhookSignatureWithSecrets accepts old/new rotation window', () => {
+  const rotated = header(BODY, 'whsec_old', TIMESTAMP);
+  assert.equal(
+    verifyWebhookSignatureWithSecrets(BODY, rotated, ['whsec_new', 'whsec_old'], {
+      now: TIMESTAMP,
+    }),
+    true,
+  );
+  assert.equal(
+    verifyWebhookSignatureWithSecrets(BODY, rotated, ['whsec_new'], { now: TIMESTAMP }),
+    false,
+  );
+});
+
+test('constructWebhookEventWithSecrets decodes event during rotation window', () => {
+  const rotated = header(BODY, 'whsec_old', TIMESTAMP);
+  const event = constructWebhookEventWithSecrets(
+    BODY,
+    rotated,
+    ['whsec_new', 'whsec_old'],
+    { now: TIMESTAMP },
+  );
+  assert.equal(event.session_id, 'ps_123');
 });

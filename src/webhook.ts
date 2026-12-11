@@ -68,6 +68,20 @@ export function verifyWebhookSignature(
   return false;
 }
 
+export function verifyWebhookSignatureWithSecrets(
+  payload: string | Buffer,
+  signatureHeader: string,
+  secrets: readonly string[],
+  options: VerifyWebhookOptions = {},
+): boolean {
+  for (const secret of secrets) {
+    if (verifyWebhookSignature(payload, signatureHeader, secret, options)) {
+      return true;
+    }
+  }
+  return false;
+}
+
 export function parseWebhookEvent(payload: string | Buffer): WebhookEvent {
   const raw = typeof payload === 'string' ? payload : payload.toString('utf8');
   return JSON.parse(raw) as WebhookEvent;
@@ -80,6 +94,18 @@ export function constructWebhookEvent(
   options: VerifyWebhookOptions = {},
 ): WebhookEvent {
   if (!verifyWebhookSignature(payload, signatureHeader, secret, options)) {
+    throw new Error('Invalid Plaidly webhook signature');
+  }
+  return parseWebhookEvent(payload);
+}
+
+export function constructWebhookEventWithSecrets(
+  payload: string | Buffer,
+  signatureHeader: string,
+  secrets: readonly string[],
+  options: VerifyWebhookOptions = {},
+): WebhookEvent {
+  if (!verifyWebhookSignatureWithSecrets(payload, signatureHeader, secrets, options)) {
     throw new Error('Invalid Plaidly webhook signature');
   }
   return parseWebhookEvent(payload);

@@ -28,6 +28,7 @@ interface RequestOptions {
   body?: unknown;
   auth?: boolean;
   parseAs?: 'json' | 'blob' | 'none';
+  headers?: Record<string, string>;
 }
 
 const DEFAULT_BASE_URL = 'https://api.plaidly.io';
@@ -66,10 +67,13 @@ export class PlaidlyClient {
         body: req,
         auth: true,
       }),
-    createDemo: (req: CreateDemoPaymentSessionRequest = {}): Promise<PaymentSession> =>
-      this.request<PaymentSession>('POST', '/v1/payment_sessions/demo', {
-        body: req,
-      }),
+    createDemo: (req: CreateDemoPaymentSessionRequest = {}): Promise<PaymentSession> => {
+      const options: { body?: CreateDemoPaymentSessionRequest } = {};
+      if (Object.keys(req).length > 0) {
+        options.body = req;
+      }
+      return this.request<PaymentSession>('POST', '/v1/payment_sessions/demo', options);
+    },
     get: (sessionId: string): Promise<PaymentSession> =>
       this.request<PaymentSession>(
         'GET',
@@ -139,7 +143,10 @@ export class PlaidlyClient {
 
   async request<T>(method: string, path: string, options: RequestOptions = {}): Promise<T> {
     const url = this.buildUrl(path, options.query);
-    const headers: Record<string, string> = { Accept: 'application/json' };
+    const headers: Record<string, string> = {
+      Accept: 'application/json',
+      ...(options.headers ?? {}),
+    };
     if (options.auth) {
       if (!this.apiKey) {
         throw new PlaidlyError(
@@ -228,13 +235,19 @@ export class PlaidlyClient {
   private async toError(response: Response): Promise<PlaidlyError> {
     let message = `HTTP ${response.status}`;
     let code: string | number = response.status;
+    const responseHeaders: Record<string, string> = {};
+    response.headers.forEach((value, key) => {
+      responseHeaders[key.toLowerCase()] = value;
+    });
+    let responseBody: unknown;
     try {
-      const body = (await response.json()) as { message?: unknown; code?: unknown };
+      responseBody = (await response.json()) as { message?: unknown; code?: unknown };
+      const body = responseBody as { message?: unknown; code?: unknown };
       if (typeof body.message === 'string') message = body.message;
       if (typeof body.code === 'string' || typeof body.code === 'number') code = body.code;
     } catch {
       // non-JSON error body; keep status-derived defaults
     }
-    return new PlaidlyError(message, response.status, code);
+    return new PlaidlyError(message, response.status, code, responseBody, responseHeaders);
   }
 }

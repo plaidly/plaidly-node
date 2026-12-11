@@ -103,7 +103,9 @@ export type SandboxFaucets = Record<string, string>;
 
 export interface RegisterMerchantRequest {
   name: string;
+  sandbox?: boolean;
   webhook_url?: string;
+  idempotency_key?: string;
 }
 
 export interface Merchant {
@@ -223,11 +225,21 @@ export interface WebhookEvent {
 export class PlaidlyError extends Error {
   readonly statusCode: number;
   readonly code: string | number;
+  readonly headers?: Record<string, string>;
+  readonly responseBody?: unknown;
 
-  constructor(message: string, statusCode: number, code: string | number) {
+  constructor(
+    message: string,
+    statusCode: number,
+    code: string | number,
+    responseBody?: unknown,
+    headers?: Record<string, string>,
+  ) {
     super(message);
     this.name = 'PlaidlyError';
     this.statusCode = statusCode;
     this.code = code;
+    this.responseBody = responseBody;
+    this.headers = headers;
   }
 }

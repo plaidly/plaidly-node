@@ -95,6 +95,15 @@ test('createDemo — public POST with optional body', async () => {
   assert.deepEqual(JSON.parse(calls[0].body!), { chain: 'tron', token: 'USDT' });
 });
 
+test('createDemo — sends no body when request is empty', async () => {
+  const { fetch, calls } = mockFetch(() => json({ ...SESSION, demo: true }, 201));
+  const client = new PlaidlyClient({ fetch });
+  await client.paymentSessions.createDemo();
+  assert.equal(calls[0].url, 'https://api.plaidly.io/v1/payment_sessions/demo');
+  assert.equal(calls[0].method, 'POST');
+  assert.equal(calls[0].body, undefined);
+});
+
 test('get session — encodes id in path, no auth needed', async () => {
   const { fetch, calls } = mockFetch(() => json(SESSION));
   const client = new PlaidlyClient({ fetch });
@@ -165,9 +174,20 @@ test('merchants.register — POST', async () => {
   const merchant = { id: 'm_1', name: 'Acme', api_key: 'sk_live', created_at: 'now' };
   const { fetch, calls } = mockFetch(() => json(merchant, 201));
   const client = new PlaidlyClient({ fetch });
-  const result = await client.merchants.register({ name: 'Acme' });
+  const result = await client.merchants.register({
+    name: 'Acme',
+    sandbox: true,
+    webhook_url: 'https://example.test/webhook',
+    idempotency_key: 'idem_123',
+  });
   assert.equal(result.api_key, 'sk_live');
   assert.equal(calls[0].url, 'https://api.plaidly.io/v1/merchants');
+  assert.deepEqual(JSON.parse(calls[0].body!), {
+    name: 'Acme',
+    sandbox: true,
+    webhook_url: 'https://example.test/webhook',
+    idempotency_key: 'idem_123',
+  });
 });
 
 test('error response maps to PlaidlyError with code and message', async () => {
