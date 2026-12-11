@@ -53,6 +53,44 @@ if (isSuccessStatus(latest.status)) { /* fulfill order */ }
 if (isFailureStatus(latest.status)) { /* expired or failed */ }
 ```
 
+## Examples
+
+Copy-paste TypeScript examples live in [examples/README.md](./examples/README.md).
+The index covers:
+
+- sandbox merchant registration plus demo session simulation
+- webhook verification with a secret rotation window
+- x402 paid-resource retry using the current SDK helpers
+
+## MCP server
+
+The repo also ships a local stdio MCP server under
+[mcp-server/README.md](./mcp-server/README.md). It wraps this SDK with five
+agent-facing tools:
+
+- `register_merchant`
+- `create_session`
+- `simulate_payment`
+- `verify_webhook`
+- `pay_x402_resource`
+
+Local sandbox run:
+
+```bash
+npm run build
+cd mcp-server
+npm install
+PLAIDLY_BASE_URL=http://127.0.0.1:8080 npm run build
+PLAIDLY_BASE_URL=http://127.0.0.1:8080 npm start
+```
+
+Useful optional env vars:
+
+- `PLAIDLY_API_KEY` — default merchant API key for `create_session`
+- `PLAIDLY_WEBHOOK_SECRET` — default webhook secret for `verify_webhook`
+- `PLAIDLY_X402_PROOF` — static proof used by `pay_x402_resource`
+- `PLAIDLY_TIMEOUT_MS` / `PLAIDLY_MAX_RETRIES` — override SDK HTTP settings
+
 ## Endpoints
 
 ```typescript
@@ -114,6 +152,18 @@ Override the tolerance (seconds) if needed:
 
 ```typescript
 verifyWebhookSignature(rawBody, sig, secret, { toleranceSeconds: 600 });
+```
+
+During webhook-secret rotation, accept the new and previous secret for a short
+window:
+
+```typescript
+import { constructWebhookEventWithSecrets } from '@plaidly/node';
+
+const event = constructWebhookEventWithSecrets(rawBody, sig, [
+  process.env.PLAIDLY_WEBHOOK_SECRET_NEW!,
+  process.env.PLAIDLY_WEBHOOK_SECRET_OLD!,
+]);
 ```
 
 ## Configuration

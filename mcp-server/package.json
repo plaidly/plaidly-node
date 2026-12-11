@@ -1,0 +1,23 @@
+{
+  "name": "@plaidly/mcp-server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Runnable Plaidly MCP server built on the official Node SDK",
+  "main": "src/index.js",
+  "bin": {
+    "plaidly-mcp-server": "src/index.js"
+  },
+  "scripts": {
+    "build": "node scripts/check.mjs",
+    "start": "node src/index.js",
+    "test": "node scripts/run-tests.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "zod": "^3.25.76"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

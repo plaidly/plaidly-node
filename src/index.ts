@@ -1,10 +1,24 @@
 export { PlaidlyClient, type PlaidlyConfig } from './client';
 export {
   verifyWebhookSignature,
+  verifyWebhookSignatureWithSecrets,
   parseWebhookEvent,
   constructWebhookEvent,
+  constructWebhookEventWithSecrets,
   type VerifyWebhookOptions,
 } from './webhook';
+export {
+  isTerminalSessionStatus,
+  waitForTerminalSession,
+  createPaymentSessionAndWait,
+  createDemoPaymentSessionAndWait,
+  onboardSandboxWithSimulation,
+  getReceiptIfSettled,
+  type PollSessionOptions,
+  type SandboxOnboardingResult,
+  type SandboxOnboardingOptions,
+  TERMINAL_SESSION_STATUSES,
+} from './onboarding';
 export {
   PlaidlyError,
   SUCCESS_STATUSES,
@@ -38,3 +52,20 @@ export {
   type WebhookEvent,
   type WebhookEventType,
 } from './types';
+export {
+  retryRequestWithX402Proof,
+  parseX402Challenge,
+  parseX402ChallengeFromHeader,
+  resolveX402Proof,
+  type X402Challenge,
+  type X402Facilitator,
+  type X402ProofProvider,
+  type X402RequestExecutor,
+  PAYMENT_REQUIRED_HEADER,
+  X_PAYMENT_REQUIRED_HEADER,
+  PAYMENT_SIGNATURE_HEADER,
+  PLAIDLY_PAYMENT_HEADER,
+  ErrInvalidX402Challenge,
+  ErrMissingX402Challenge,
+  ErrX402ProofUnavailable,
+} from './x402';
