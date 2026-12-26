@@ -30,7 +30,7 @@ const session = await plaidly.paymentSessions.create({
     methodID: 0,            // 0 = crypto
     chain: 'solana',
     token: 'USDC',
-    network: 'mainnet',
+    network: 'testnet',
   },
   metadata: { order_id: 'A-1001' },
 });
@@ -129,6 +129,11 @@ new PlaidlyClient({
 ```
 
 Errors are thrown as `PlaidlyError` with `statusCode` and `code`.
+
+## Upgrading to 0.3
+
+`payouts.request` needs `chain`, and `network` is only `testnet` or `mainnet`.
+A chain name in `network` is not accepted.
 
 ## License
 
