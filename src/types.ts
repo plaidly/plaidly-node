@@ -150,8 +150,9 @@ export interface Transaction {
 export interface RequestPayoutRequest {
   destination_address: string;
   amount: number;
+  chain: string;
   token_symbol: string;
-  network: string;
+  network: 'testnet' | 'mainnet';
 }
 
 export interface Payout {
@@ -159,6 +160,7 @@ export interface Payout {
   merchant_id: string;
   destination_address: string;
   amount: number;
+  chain: string;
   token_symbol: string;
   network: string;
   tx_hash?: string;

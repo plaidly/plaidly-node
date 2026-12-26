@@ -71,7 +71,7 @@ plaidly.sandbox.faucets();                    // GET /v1/sandbox/faucets
 // Merchants, payouts, wallets
 plaidly.merchants.register({ name, webhook_url });
 plaidly.merchants.me();
-plaidly.payouts.request(req);
+plaidly.payouts.request({ destination_address, amount, chain: 'solana', token_symbol: 'USDC', network: 'testnet' });
 plaidly.wallets.list();
 ```
 
