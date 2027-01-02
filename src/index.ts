@@ -1,4 +1,4 @@
-export { PlaidlyClient, type PlaidlyConfig } from './client';
+export { PlaidlyClient, type IdempotencyOptions, type PlaidlyConfig } from './client';
 export {
   verifyWebhookSignature,
   parseWebhookEvent,

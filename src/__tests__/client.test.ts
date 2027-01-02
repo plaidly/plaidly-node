@@ -1,7 +1,7 @@
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
 import { PlaidlyClient } from '../client';
-import { PlaidlyError } from '../types';
+import { PlaidlyError, isFailureStatus } from '../types';
 
 interface Call {
   url: string;
@@ -220,4 +220,31 @@ test('network failure surfaces as PlaidlyError after exhausting retries', async 
     (err: unknown) => err instanceof PlaidlyError && err.code === 'NETWORK_ERROR',
   );
   assert.equal(calls.length, 2);
+});
+
+test('a retry repeats the idempotency key, a new call gets a new one', async () => {
+  const payout = { destination_address: '0xabc', amount: 1, chain: 'solana', token_symbol: 'USDC', network: 'testnet' } as const;
+  const session = { amount: 1, expires_in: '15m', paymentMethod: SESSION.paymentMethod };
+  for (const send of [
+    (c: PlaidlyClient, o?: { idempotencyKey: string }) => c.payouts.request(payout, o),
+    (c: PlaidlyClient, o?: { idempotencyKey: string }) => c.paymentSessions.create(session, o),
+  ]) {
+    const { fetch, calls } = mockFetch(() => (calls.length === 1 ? json({}, 503) : json({}, 201)));
+    const client = new PlaidlyClient({ apiKey: 'sk_test', fetch });
+    await send(client);
+    await send(client);
+    await send(client, { idempotencyKey: 'order-7' });
+    await send(client, { idempotencyKey: '' });
+    const keys = calls.map((c) => c.headers['Idempotency-Key']);
+    assert.equal(keys.length, 5);
+    assert.ok(keys[0]);
+    assert.equal(keys[0], keys[1]);
+    assert.notEqual(keys[2], keys[0]);
+    assert.equal(keys[3], 'order-7');
+    assert.ok(keys[4]);
+  }
+});
+
+test('a cancelled session counts as failed', () => {
+  assert.equal(isFailureStatus('cancelled'), true);
 });

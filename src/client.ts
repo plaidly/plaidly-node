@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import {
   PlaidlyError,
   type CreateDemoPaymentSessionRequest,
@@ -23,10 +24,16 @@ export interface PlaidlyConfig {
   fetch?: typeof fetch;
 }
 
+export interface IdempotencyOptions {
+  /** Repeating a call with the same key never creates a second session or payout. By default every call gets its own key. */
+  idempotencyKey?: string;
+}
+
 interface RequestOptions {
   query?: Record<string, string | number | undefined>;
   body?: unknown;
   auth?: boolean;
+  idempotencyKey?: string;
   parseAs?: 'json' | 'blob' | 'none';
 }
 
@@ -61,10 +68,14 @@ export class PlaidlyClient {
   };
 
   readonly paymentSessions = {
-    create: (req: CreatePaymentSessionRequest): Promise<PaymentSession> =>
+    create: (
+      req: CreatePaymentSessionRequest,
+      { idempotencyKey }: IdempotencyOptions = {},
+    ): Promise<PaymentSession> =>
       this.request<PaymentSession>('POST', '/v1/payment_sessions', {
         body: req,
         auth: true,
+        idempotencyKey: idempotencyKey || randomUUID(),
       }),
     createDemo: (req: CreateDemoPaymentSessionRequest = {}): Promise<PaymentSession> =>
       this.request<PaymentSession>('POST', '/v1/payment_sessions/demo', {
@@ -108,8 +119,11 @@ export class PlaidlyClient {
   };
 
   readonly payouts = {
-    request: (req: RequestPayoutRequest): Promise<Payout> =>
-      this.request<Payout>('POST', '/v1/payouts', { body: req, auth: true }),
+    request: (
+      req: RequestPayoutRequest,
+      { idempotencyKey }: IdempotencyOptions = {},
+    ): Promise<Payout> =>
+      this.request<Payout>('POST', '/v1/payouts', { body: req, auth: true, idempotencyKey: idempotencyKey || randomUUID() }),
     get: (payoutId: string): Promise<Payout> =>
       this.request<Payout>(
         'GET',
@@ -152,6 +166,8 @@ export class PlaidlyClient {
     } else if (this.apiKey) {
       headers['X-API-Key'] = this.apiKey;
     }
+
+    if (options.idempotencyKey) headers['Idempotency-Key'] = options.idempotencyKey;
 
     let serializedBody: string | undefined;
     if (options.body !== undefined && method !== 'GET') {

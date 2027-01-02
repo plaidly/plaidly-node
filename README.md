@@ -52,7 +52,7 @@ console.log(latest.status);        // pending -> ... -> completed | confirmed
 import { isSuccessStatus, isFailureStatus } from '@plaidly/node';
 
 if (isSuccessStatus(latest.status)) { /* fulfill order */ }
-if (isFailureStatus(latest.status)) { /* expired or failed */ }
+if (isFailureStatus(latest.status)) { /* expired, failed or cancelled */ }
 ```
 
 ## Endpoints
@@ -130,6 +130,16 @@ new PlaidlyClient({
 ```
 
 Errors are thrown as `PlaidlyError` with `statusCode` and `code`.
+
+## Safe repeats
+
+Sessions and payouts are sent with an `Idempotency-Key`, so an automatic retry
+never creates a second one. To make your own retries safe as well, pass the same
+key again, for example your order number. For sessions a key works for 24 hours:
+
+```typescript
+await plaidly.payouts.request(payout, { idempotencyKey: 'order-1001' });
+```
 
 ## Upgrading to 0.3
 

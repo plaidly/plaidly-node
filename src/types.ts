@@ -22,7 +22,8 @@ export type PaymentSessionStatus =
   | 'confirmed'
   | 'completed'
   | 'expired'
-  | 'failed';
+  | 'failed'
+  | 'cancelled';
 
 export const SUCCESS_STATUSES: ReadonlySet<PaymentSessionStatus> = new Set([
   'confirmed',
@@ -32,6 +33,7 @@ export const SUCCESS_STATUSES: ReadonlySet<PaymentSessionStatus> = new Set([
 export const FAILURE_STATUSES: ReadonlySet<PaymentSessionStatus> = new Set([
   'expired',
   'failed',
+  'cancelled',
 ]);
 
 export function isSuccessStatus(status: string): boolean {
@@ -219,7 +221,7 @@ export interface WebhookEvent {
   currency: string;
   chain: Chain | string;
   network: Network | string;
-  timestamp: string;
+  timestamp: number;
 }
 
 export class PlaidlyError extends Error {
