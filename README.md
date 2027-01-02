@@ -17,6 +17,8 @@ npm install @plaidly/node
 
 ## Quickstart
 
+Create an account and get an API key at [app.plaidly.io](https://app.plaidly.io).
+
 ```typescript
 import { PlaidlyClient } from '@plaidly/node';
 
@@ -69,7 +71,6 @@ plaidly.rates.get(['ETH', 'SOL']);            // GET /v1/rates?symbols=ETH,SOL
 plaidly.sandbox.faucets();                    // GET /v1/sandbox/faucets
 
 // Merchants, payouts, wallets
-plaidly.merchants.register({ name, webhook_url });
 plaidly.merchants.me();
 plaidly.payouts.request({ destination_address, amount, chain: 'solana', token_symbol: 'USDC', network: 'testnet' });
 plaidly.wallets.list();
@@ -79,8 +80,8 @@ plaidly.wallets.list();
 
 ```typescript
 const demo = await plaidly.paymentSessions.createDemo({ chain: 'ethereum', token: 'USDC' });
-const done = await plaidly.paymentSessions.simulate(demo.session_id); // instantly completes
-console.log(done.status); // "completed"
+const done = await plaidly.paymentSessions.simulate(demo.session_id);
+console.log(done.status); // finalizing, then completed a few seconds later
 ```
 
 ## Webhook verification
