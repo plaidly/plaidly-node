@@ -32,7 +32,9 @@ jobs:
           else
             echo "already=false" >> "$GITHUB_OUTPUT"
           fi
-      - name: Publish to npm
+      - name: Send to npm for approval
         if: steps.check.outputs.already == 'false'
-        run: npm publish --provenance --access public
+        run: |
+          npm install -g npm@11.21.3
+          npm stage publish --provenance --access public
         env: { NODE_AUTH_TOKEN: '${{ secrets.NPM_TOKEN }}' }
